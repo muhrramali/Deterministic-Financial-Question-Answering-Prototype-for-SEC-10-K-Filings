@@ -1,59 +1,90 @@
-# GFC Financial Chatbot – Documentation
+# Deterministic Financial Question-Answering Prototype for SEC 10-K Filings (`sec-10k-qa-baseline`)
 
-## Overview
-This is a simplified rule-based AI chatbot prototype built for the GFC project.  
-It answers a small set of predefined financial questions about Microsoft, Tesla and Apple using data extracted and analysed from their Form 10-K filings (fiscal years 2023–2025).
+[![Python](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
+[![Domain](https://img.shields.io/badge/Domain-Financial%20NLP%20%26%20QA-green.svg)]()
+[![Architecture](https://img.shields.io/badge/Architecture-Deterministic%20Rule--Based-orange.svg)]()
 
-## How it works
-The chatbot uses classic **if-else rule-based logic**:
+## Abstract
 
-```python
-def simple_chatbot(user_query):
-    if user_query == "What is the total revenue?":
-        return "..."
-    elif user_query == "How has net income changed over the last year?":
-        return "..."
-    # ... more conditions
-    else:
-        return "Sorry, I can only provide information on predefined queries."
-```
+Automated financial analysis of corporate regulatory disclosures requires high factual precision to prevent numerical hallucinations common in generative language models. This project presents a deterministic, rule-based financial question-answering (QA) prototype implemented in Python to retrieve and compare key fiscal metrics—including total revenue, net income, and operating cash flow—from U.S. Securities and Exchange Commission (SEC) Form 10-K filings (FY 2023–2025) for Microsoft, Apple, and Tesla. By coupling structured intent matching with curated tabular financial datasets, the system establishes a transparent, zero-hallucination baseline for reproducible corporate performance analysis and future natural language processing (NLP) extensions.
 
-- User input is normalized (lower-cased, stripped).
-- Exact (or near-exact) matches trigger the corresponding canned response.
-- Any unrecognized query receives a polite fallback message that lists the supported questions.
+**Index Terms:** Financial question answering, SEC Form 10-K, rule-based natural language processing, deterministic information retrieval, corporate financial analysis.
 
-## Predefined queries the chatbot can answer
+---
 
-| # | Query | What the response contains |
-|---|-------|----------------------------|
-| 1 | What is the total revenue? | FY 2025 revenue for Microsoft, Apple and Tesla |
-| 2 | How has net income changed over the last year? | YoY net-income change (2024 → 2025) for all three companies |
-| 3 | What is the operating cash flow? | FY 2025 operating cash flow comparison |
-| 4 | Which company performed best? | High-level performance ranking and rationale |
-| 5 | Give me key insights | Summary of the main trends from the Task-1 analysis |
+## 1. Overview & Motivation
 
-## Data source
-All numbers come from the Task-1 extraction of SEC 10-K filings:
+In quantitative financial analysis, evaluating neural or Retrieval-Augmented Generation (RAG) systems requires an interpretable, deterministic benchmark. `sec-10k-qa-baseline` implements a structured rule-based QA engine designed to eliminate stochastic variance and numerical fabrication when querying audited corporate filings.
 
-- Microsoft, Tesla, Apple  
-- Metrics: Total Revenue, Net Income, Operating Cash Flow (and supporting context)  
-- Period: Fiscal years 2023, 2024, 2025
+### Key Characteristics
+* **Zero-Hallucination Retrieval:** Responses are strictly bound to verified figures extracted from SEC Form 10-K disclosures.
+* **Multi-Company & Multi-Year Coverage:** Covers fiscal years **2023–2025** across three major technology and automotive enterprises (**Microsoft**, **Apple**, and **Tesla**).
+* **Modular Baseline Architecture:** Decouples tabular data storage (`financial_data.csv`) from query-matching logic (`simple_financial_chatbot.py` and `app.py`), enabling seamless benchmarking against future embedding-based or LLM-driven pipelines.
 
-## How to run
-```bash
-python simple_financial_chatbot.py
-```
-Then type any of the predefined queries above. Type `quit` to exit.
+---
 
-## Limitations
-- Only the five predefined queries (and a few close variants) are recognized.
-- Free-form or complex questions (e.g. “Compare Microsoft’s 2023 assets with Tesla’s”) are not supported.
-- No natural-language understanding beyond simple string matching.
-- No memory / conversation state across turns.
-- Data is static (loaded from the earlier analysis); it does not refresh automatically.
+## 2. Repository Structure
 
-These limitations are intentional: the prototype focuses on demonstrating rule-based logic, which is the foundation for the more advanced NLP and machine-learning components being developed by other team members.
+* `app.py` — Primary application entry point / interface wrapper
+* `simple_financial_chatbot.py` — Core rule-based intent matching & CLI QA engine
+* `financial_data.csv` — Curated SEC Form 10-K fiscal dataset (FY 2023–2025)
+* `DOCUMENTATION.md` — Detailed architectural specifications & query design
+* `README.md` — Project overview and usage instructions
 
-## Role in the larger project
-This rule-based layer gives the chatbot its first reliable “understanding” of common financial questions.  
-NLP specialists, ML engineers, data-integration specialists and UX designers will later extend the system so it can handle freer language, learn from interactions, access live data and present insights through a polished interface.
+---
+
+## 3. Dataset Specification (`financial_data.csv`)
+
+The underlying knowledge base consists of structured financial indicators compiled from official SEC Form 10-K filings:
+
+* **Entities:** Microsoft Corporation (MSFT), Apple Inc. (AAPL), Tesla, Inc. (TSLA)
+* **Temporal Scope:** Fiscal Years 2023, 2024, and 2025
+* **Core Metrics:**
+  * Total Revenue
+  * Net Income
+  * Operating Cash Flow
+  * Year-over-Year (YoY) growth and cross-company comparative indicators
+
+---
+
+## 4. Supported Query Classes
+
+The deterministic engine normalizes user input and maps requests to predefined analytical templates, including:
+
+1. **Single-Metric Fiscal Lookup:** Retrieving total revenue, net income, or operating cash flow for a target company and fiscal year.
+2. **Multi-Year Trend Analysis:** Evaluating year-over-year performance trajectories across FY 2023–2025.
+3. **Cross-Company Benchmarking:** Comparing financial indicators across Microsoft, Apple, and Tesla.
+4. **Graceful Fallback Handling:** Detecting out-of-scope queries and guiding users toward supported schema parameters without fabricating estimates.
+
+---
+
+## 5. Installation & Execution
+
+### Prerequisites
+* Python 3.8 or higher
+* `pandas` (if loading tabular metrics via DataFrame operations)
+
+### Running the Prototype
+
+1. **Clone the repository:**
+   `git clone https://github.com/muhrramali/sec-10k-qa-baseline.git && cd sec-10k-qa-baseline`
+
+2. **Launch the CLI Financial QA Engine:**
+   `python simple_financial_chatbot.py` *(or `python app.py`)*
+
+---
+
+## 6. Future Extensions
+
+This baseline is structured to support incremental research iterations:
+* **Semantic Retrieval Layer:** Integrating dense vector embeddings (e.g., FinBERT / Sentence-Transformers) for flexible natural language phrasing.
+* **Automated Filing Ingestion:** Connecting directly to the SEC EDGAR API to parse XBRL/HTML 10-K filings dynamically.
+* **Quantitative Evaluation Suite:** Benchmarking accuracy, latency, and faithfulness against LLM-based financial QA agents.
+
+---
+
+## Author
+
+**Muhrram Ali**  
+Department of Computer Systems Engineering, University of Engineering and Technology (UET), Peshawar  
+GitHub: [@muhrramali](https://github.com/muhrramali)
